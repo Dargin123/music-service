@@ -1,0 +1,44 @@
+{% load static %}
+{% if corrected_query %}<p class="muted" data-search-correction>Результаты по запросу «{{ corrected_query }}»</p>{% endif %}
+{% if artist_matches %}
+<section class="search-artists" aria-label="Исполнители">
+  <div class="heading"><h2>Исполнители</h2><a class="button secondary" href="{% url 'artists' %}?q={{ query|urlencode }}">Все исполнители</a></div>
+  {% if artist_correction and artist_correction != corrected_query %}<p class="muted">Исполнители по запросу «{{ artist_correction }}»</p>{% endif %}
+  <div class="artist-grid">{% for artist in artist_matches %}{% include 'catalog/artist_card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% if album_matches %}
+<section class="search-artists" aria-label="Альбомы">
+  <div class="heading"><h2>Альбомы</h2></div>
+  <div class="artist-grid">{% for album in album_matches %}
+    <a class="card album-card" href="{% url 'album_detail' album.pk %}">
+      <img class="playlist-cover" src="{% if album.cover %}{% url 'track_cover' album.pk %}{% else %}{% static 'cover-placeholder.svg' %}{% endif %}" alt="" loading="lazy">
+      <h3>{{ album.album }}</h3><span class="muted">{{ album.artist }}</span>
+    </a>
+  {% endfor %}</div>
+</section>
+{% endif %}
+{% if browsing %}{% if query %}<h2>Треки <span class="muted">· {{ page.paginator.count }}</span></h2>{% else %}<h2>Все треки <span class="muted">· {{ page.paginator.count }}</span></h2>{% endif %}
+{% endif %}
+{% if page %}
+  {% for track in page %}{% include 'catalog/track_row.html' %}{% endfor %}
+  {% if page.has_other_pages %}
+  <nav class="actions" aria-label="Страницы каталога">
+    {% if page.has_previous %}<a class="button secondary" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">Назад</a>{% endif %}
+    <span class="muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="button secondary" data-playback-next href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">Дальше</a>{% endif %}
+  </nav>
+  {% endif %}
+{% elif album_matches or artist_matches %}
+<p class="muted">Треки с таким названием не найдены.</p>
+{% elif has_tracks and not browsing %}
+<p class="muted">Введи название трека или имя исполнителя.</p>
+{% elif has_tracks %}
+  <section class="card empty"><h2>Ничего не нашлось</h2><p class="muted">Попробуй другое название или имя исполнителя.</p></section>
+{% else %}
+  <section class="card empty"><h2>В библиотеке пока нет музыки</h2><p class="muted">Треки появятся здесь после загрузки администратором.</p>
+    {% if user.is_staff %}<a class="button" href="{% url 'track_upload' %}">Загрузить первый трек</a>{% endif %}
+  </section>
+{% endif %}
+
+{% include 'catalog/drafts.html' %}

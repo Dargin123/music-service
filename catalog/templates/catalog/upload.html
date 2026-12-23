@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Загрузка музыки{% endblock %}
+{% block content %}
+<section class="editor">
+  <h1>Добавить трек</h1>
+  <p class="muted">После загрузки трек сразу появится в поиске и станет доступен для прослушивания.</p>
+  <form class="card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}{{ form.as_p }}
+    <div class="actions"><button type="submit">Загрузить трек</button><a class="button secondary" href="{% url 'catalog' %}">В каталог</a></div>
+  </form>
+</section>
+{% endblock %}

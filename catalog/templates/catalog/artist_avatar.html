@@ -1,0 +1,2 @@
+{% load static %}
+<img class="artist-card-avatar" src="{% if artist.avatar_id %}{% url 'artist_avatar' artist.avatar_id %}{% elif artist.cover_track_id and not artist.has_profile %}{% url 'track_cover' artist.cover_track_id %}{% else %}{% static 'artist-placeholder.svg' %}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{% static 'artist-placeholder.svg' %}'">

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ artist.name }}{% endblock %}
+{% block content %}
+<section class="artist-page">
+<div class="artist-hero">
+<section class="artist-heading">
+  {% include 'catalog/artist_avatar.html' %}
+  <div class="artist-identity"><h1>{{ artist.name }}</h1><p class="muted">Треков: {{ artist.count }} · Альбомов: {{ albums|length }} · Прослушиваний: {{ artist.play_count }}</p>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'artist_subscribe' %}" data-subscription-form>
+    {% csrf_token %}<input type="hidden" name="artist" value="{{ artist.name }}"><input type="hidden" name="action" value="{% if following %}unfollow{% else %}follow{% endif %}">
+    <button class="{% if following %}secondary{% endif %}" type="submit" aria-pressed="{{ following|yesno:'true,false' }}">{% if following %}Вы подписаны{% else %}Подписаться{% endif %}</button><small data-subscription-status role="status"></small>
+  </form>
+  {% else %}<a class="button secondary" href="{% url 'login' %}?next={{ request.path|urlencode }}">Войти и подписаться</a>{% endif %}
+  </div>
+</section>
+</div>
+<section class="artist-content">
+{% if albums %}<section class="album-strip" aria-labelledby="artist-albums">
+<div class="heading"><h2 id="artist-albums">Альбомы</h2><div class="album-scroll-buttons"><button class="secondary" type="button" data-album-direction="-1" aria-label="Предыдущие альбомы">←</button><button class="secondary" type="button" data-album-direction="1" aria-label="Следующие альбомы">→</button></div></div>
+<div class="album-carousel" tabindex="0" aria-label="Альбомы исполнителя, горизонтальная прокрутка">
+{% for album in albums %}<a class="card album-card" href="{% url 'album_detail' album.anchor_id %}"><img class="playlist-cover" src="{% if album.cover_track_id %}{% url 'track_cover' album.cover_track_id %}{% else %}{% static 'cover-placeholder.svg' %}{% endif %}" alt="" loading="lazy"><h2>{{ album.name }}</h2><span class="muted">{% if album.year %}{{ album.year }} · {% endif %}Треков: {{ album.count }}</span></a>{% endfor %}
+</div></section>{% endif %}
+<h2 style="margin-top:32px">{% if selected_album %}{{ selected_album }}{% else %}Треки{% endif %} · <span data-search-count>{{ page.paginator.count }}</span></h2>
+<form data-live-search class="search" method="get" role="search">
+  <label class="sr-only" for="artist-track-search">Поиск среди треков исполнителя</label>
+  <input id="artist-track-search" name="q" value="{{ query }}" maxlength="200" type="search" placeholder="Поиск среди треков исполнителя">
+  <input type="hidden" name="album" value="{{ selected_album }}">
+  <input type="hidden" name="genre" value="{{ selected_genre }}">
+  <button type="submit">Найти</button>
+</form>
+<span id="live-search-status" class="live-search-status" role="status" aria-live="polite"></span>
+<div id="search-results">{% include 'catalog/artist_track_results.html' %}</div>
+</section>
+</section>
+{% endblock %}

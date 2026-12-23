@@ -1,0 +1,183 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HeavySwagMusic · {% block title %}Музыка{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <style>
+    :root { color-scheme: dark; --bg:#131117; --panel:#201b29; --line:#3b3349; --muted:#bdb5cd; --accent:#b79aff; --accent-soft:#302440; --on-accent:#1b102c; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:#f4f4f7; font:16px/1.55 system-ui,sans-serif; }
+    a { color:inherit; text-decoration:none; }
+    a:hover { text-decoration:none; }
+    header { border-bottom:1px solid var(--line); padding:18px max(24px,calc((100vw - 1120px)/2)); display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+    .brand { font-weight:850; font-size:22px; letter-spacing:2px; }
+    .brand span { color:var(--accent); }
+    nav { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+    nav form { margin:0; }
+    main { max-width:1120px; margin:0 auto; padding:56px 24px 80px; }
+    h1 { font-size:clamp(30px,5vw,48px); line-height:1.15; letter-spacing:-1px; margin:8px 0 18px; }
+    h2 { margin:0 0 12px; font-size:22px; }
+    p { margin:0 0 20px; }
+    .muted,.helptext { color:var(--muted); }
+    .artist-heading { display:flex; gap:28px; align-items:center; flex-wrap:wrap; margin:32px 0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px; }
+    .auth { max-width:510px; margin:0 auto; }
+    .auth h1 { font-size:36px; }
+    label { display:block; margin:18px 0 7px; font-weight:600; }
+    input,textarea,select { width:100%; border:1px solid #555a68; border-radius:9px; background:#111318; color:inherit; padding:12px; font:inherit; }
+    input[type=checkbox] { width:auto; }
+    textarea { resize:vertical; }
+    input:focus,textarea:focus { outline:2px solid var(--accent); outline-offset:2px; }
+    button,.button { display:inline-block; border:1px solid transparent; border-radius:12px; background:var(--accent); color:var(--on-accent); padding:10px 18px; font:700 15px/1.5 system-ui,sans-serif; cursor:pointer; text-align:center; text-decoration:none; transition:background .15s,border-color .15s,box-shadow .15s; }
+    button:hover,.button:hover { filter:brightness(1.08); text-decoration:none; }
+    .secondary { color:#eee8fa; background:#30283d; border-color:#4a3c5e; }
+    .link-button { color:var(--muted); background:none; padding:0; font-weight:400; }
+    .danger { color:#ffc1c1; background:#522c32; }
+    .actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:24px; }
+    .helptext { display:block; font-size:13px; margin-top:6px; }
+    .helptext ul { padding-left:20px; }
+    .errorlist { color:#ffb8b8; padding-left:20px; }
+    .wide { width:100%; margin:24px 0 18px; }
+    .heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:30px; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:20px; }
+    .cover { height:130px; border-radius:12px; margin-bottom:20px; background:linear-gradient(135deg,#47335f,#7960a3); display:grid; place-items:center; font-size:48px; }
+    .description { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .empty { text-align:center; padding:56px 24px; }
+    .note { margin-top:32px; color:var(--muted); font-size:14px; }
+    .editor { max-width:650px; margin:0 auto; }
+    details { margin-top:24px; }
+    summary { cursor:pointer; color:var(--muted); }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .search { display:flex; gap:12px; margin:0 0 32px; }
+    .search input { flex:1; min-width:0; }
+    .track-row { display:flex; align-items:center; gap:16px; padding:18px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .track-meta { flex:1; min-width:180px; overflow-wrap:anywhere; }
+    .track-meta strong { display:block; }
+    .play-track { width:44px; height:44px; padding:8px; flex-shrink:0; }
+    .add-track { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .add-track select { max-width:180px; padding:8px; }
+    .player { position:fixed; left:0; right:0; z-index:20; bottom:0; background:#22252e; border-top:1px solid var(--line); padding:16px max(24px,calc((100vw - 1120px)/2)); }
+    .player[hidden] { display:none; }
+    .player-inner { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .player-meta { flex:1; min-width:180px; overflow-wrap:anywhere; }
+    audio { width:min(100%,480px); }
+    .notification { background:#293f33; border:1px solid #497258; padding:12px 18px; border-radius:10px; margin-bottom:20px; }
+    @media(max-width:540px) { main { padding-top:32px; } .card { padding:22px; } nav { gap:16px; font-size:14px; } }
+    body:has(.player:not([hidden])) main { padding-bottom:240px; }
+    .filters { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:32px; }
+    .filters label { flex:1; min-width:160px; }
+    .catalog-search { display:flex; flex-wrap:wrap; gap:12px; }
+    .catalog-search input { flex:1; min-width:180px; }
+    .catalog-search .filters { width:100%; }
+    #seek { flex:2; min-width:140px; width:auto; }
+    input[type=range] { accent-color:var(--accent); padding:0; border:0; cursor:pointer; }
+    .player-settings { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
+    #volume { width:100px; }
+    button[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:2px; }
+    button:disabled { opacity:.4; cursor:default; }
+    #queue { max-height:160px; overflow:auto; margin-top:12px; }
+    #queue button { display:block; width:100%; text-align:left; margin-bottom:6px; }
+  </style>
+<link rel="stylesheet" href="{% static 'layout.css' %}">
+</head>
+<body data-account="{{ user.pk|default:'guest' }}"{% if user.is_authenticated %} data-listening-url="{% url 'recommendation_listen' %}"{% endif %}>
+{% block body_layout %}
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'home' %}" aria-label="HeavySwagMusic — главная"><span class="brand-word" aria-hidden="true">H<span class="brand-reveal" style="--i:0"><span>e</span></span><span class="brand-reveal" style="--i:1"><span>a</span></span><span class="brand-reveal" style="--i:2"><span>v</span></span><span class="brand-reveal" style="--i:3"><span>y</span></span>S<span class="brand-reveal" style="--i:4"><span>w</span></span><span class="brand-reveal" style="--i:5"><span>a</span></span><span class="brand-reveal" style="--i:6"><span>g</span></span><span class="brand-music">Music</span></span></a>
+    <nav aria-label="Основная навигация">
+      <a href="{% url 'catalog' %}" data-nav="search"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg> Поиск</a>
+      <a href="{% url 'home' %}" data-nav="home"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg> Главная</a>
+      <a href="{% url 'library' %}" data-nav="collection"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M9 4v16m5-16 5 16M13 5l4-1M17 19l4-1"/></svg> Коллекция</a>
+      {% if user.is_staff %}<a href="{% url 'server_status' %}" data-nav="server"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18m-5 3h2"/></svg> Сервер</a>{% endif %}
+    </nav>
+  </aside>
+  <header class="topbar">
+    {% if user.is_authenticated %}
+    <details class="profile-menu">
+      <summary aria-label="Профиль: {{ user.display_name|default:user.username }}"><span class="profile-avatar" aria-hidden="true">{{ user.username|first|upper }}</span><span class="profile-name-viewport"><span id="profile-name" class="profile-name-text" title="{{ user.display_name|default:user.username }}">{{ user.display_name|default:user.username }}</span></span>{% include 'chevron.html' %}</summary>
+      <div class="profile-dropdown"><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Выйти из профиля</button></form></div>
+    </details>
+    {% else %}<a class="button secondary" href="{% url 'login' %}">Профиль</a>{% endif %}
+  </header>
+
+  <main>{% if user.is_staff %}<div class="disk-warning" id="disk-warning" data-disk-url="{% url 'disk_status_api' %}" data-level="{{ disk_status.status }}" role="status"{% if disk_status.status == 'ok' and not disk_status.stale %} hidden{% endif %}><span>{{ disk_status.message }}</span> <a href="{% url 'server_status' %}">Состояние сервера</a></div>{% endif %}{% for message in messages %}<div class="notification {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+  <script src="{% static 'search.js' %}" defer></script>
+  <script src="{% static 'album-scroll.js' %}" defer></script>
+  {% if user.is_authenticated %}
+  <section class="player" id="player" aria-label="Проигрыватель" hidden>
+    <div class="player-progress" id="player-progress">
+      <div class="progress-line" aria-hidden="true"></div>
+      <input id="seek" type="range" min="0" max="100" value="0" step="0.01" aria-label="Позиция воспроизведения" aria-describedby="seek-timing" disabled>
+      <output id="seek-preview" class="seek-preview" aria-hidden="true">0:00</output>
+      <div class="seek-timing" id="seek-timing"><span id="elapsed">0:00</span><span aria-hidden="true"> / </span><span id="duration">0:00</span></div>
+    </div>
+    <div class="player-main">
+      <button class="player-artwork" id="player-expand" type="button" aria-label="Открыть большой плеер" aria-haspopup="dialog" aria-controls="expanded-player"><img id="player-cover" src="{% static 'cover-placeholder.svg' %}" alt=""></button>
+      <div class="player-content">
+    <div class="player-track">
+      <div class="player-meta"><strong id="player-title"></strong><div class="muted" id="player-artist"></div></div>
+      <form id="player-like-form" data-like-form data-like-track-id="" method="post" action="">
+        {% csrf_token %}<input type="hidden" name="action" value="like">
+        <button class="like-button" type="submit" aria-pressed="false" aria-label="Добавить в любимое" disabled>♡</button>
+        <small data-like-status role="status"></small>
+      </form>
+    </div>
+    <div class="player-transport">
+      <button class="secondary" id="player-prev" type="button" aria-label="Предыдущий трек">⏮</button>
+      <button id="player-toggle" type="button" aria-label="Воспроизвести" data-playing="false"><svg class="transport-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l15-9Z"/></svg><svg class="transport-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5Zm9 0h5v18h-5Z"/></svg></button>
+      <button class="secondary" id="player-next" type="button" aria-label="Следующий трек">⏭</button>
+    </div>
+    <div class="player-settings">
+      <button class="secondary player-icon" id="shuffle" type="button" aria-pressed="false" aria-label="Перемешать" title="Перемешать"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3.5-2 5-4m2-4c1.5-2 3-4 5-4h3m-4-4 4 4-4 4"/></svg></button>
+      <button class="secondary player-icon" id="repeat" type="button" aria-pressed="false" aria-label="Повтор: выключен" title="Повтор: выключен" data-repeat="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg><span class="repeat-one" aria-hidden="true">1</span></button>
+      <div class="volume-control" id="volume-control">
+        <button class="secondary player-icon" id="volume-toggle" type="button" aria-label="Громкость" title="Громкость" aria-expanded="false" aria-controls="volume-popover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-muted" d="m16 9 5 6m0-6-5 6"/></svg></button>
+        <div class="volume-popover" id="volume-popover">
+          <div class="volume-panel"><input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Громкость" aria-orientation="vertical"><button class="secondary player-icon" id="mute" type="button" aria-label="Выключить звук" title="Выключить звук" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4Zm5 5 5 6m0-6-5 6"/></svg></button></div>
+        </div>
+      </div>
+      <button class="secondary player-icon" id="queue-toggle" type="button" aria-expanded="false" aria-controls="queue" aria-label="Очередь" title="Очередь"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h10m4-1 5 4-5 4Z"/></svg></button>
+      <button class="secondary player-icon" id="equalizer-toggle" type="button" aria-expanded="false" aria-controls="equalizer-panel" aria-label="Эквалайзер" title="Эквалайзер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v7m0 4v7M12 3v12m0 4v2M19 3v3m0 4v11M2 10h6m1 5h6m1-9h6"/></svg></button>
+    </div>
+      </div>
+    </div>
+    <audio id="audio" preload="metadata" data-resolve-url="{% url 'playback_resolve' %}" data-wave-url="{% url 'recommendation_wave' %}"></audio>
+    <section class="equalizer-panel" id="equalizer-panel" aria-labelledby="equalizer-heading" hidden>
+      <div class="equalizer-heading"><h2 id="equalizer-heading">Эквалайзер</h2><button class="secondary" id="equalizer-close" type="button" aria-label="Закрыть эквалайзер">×</button></div>
+      <div class="equalizer-body">
+        <div class="equalizer-options">
+          <details class="equalizer-presets" id="equalizer-presets"><summary aria-label="Выбрать пресет эквалайзера"><span id="equalizer-preset-label">Ровный</span>{% include 'chevron.html' %}</summary><div class="equalizer-preset-options" id="equalizer-preset-options" role="group" aria-label="Пресеты эквалайзера"></div></details>
+          <button class="secondary" id="equalizer-reset" type="button">Сбросить</button>
+          <small class="muted">−12…+12 дБ</small>
+        </div>
+        <div class="equalizer-bands" id="equalizer-bands"></div>
+      </div>
+      <small id="equalizer-status" role="status"></small>
+    </section>
+    <div id="queue" hidden></div>
+  </section>
+  <dialog class="expanded-player" id="expanded-player" aria-label="Сейчас играет">
+    <div class="expanded-player-body">
+      <button class="secondary expanded-player-close" type="button" aria-label="Закрыть большой плеер" autofocus>×</button>
+      <img class="expanded-player-cover" src="{% static 'cover-placeholder.svg' %}" alt="">
+      <div class="expanded-player-controls"></div>
+    </div>
+  </dialog>
+  <script src="{% static 'equalizer.js' %}" defer></script>
+  <script src="{% static 'dropdowns.js' %}" defer></script>
+  <script src="{% static 'track-menus.js' %}" defer></script>
+  <script src="{% static 'playlist-tools.js' %}" defer></script>
+  <script src="{% static 'listening-signals.js' %}" defer></script>
+  <script src="{% static 'player.js' %}" defer></script>
+  <script src="{% static 'expanded-player.js' %}" defer></script>
+  <script src="{% static 'wave-art.js' %}" defer></script>
+  <script src="{% static 'profile.js' %}" defer></script>
+  {% if user.is_staff %}<script src="{% static 'disk-status.js' %}" defer></script>{% endif %}
+
+  {% endif %}
+{% endblock %}
+</body>
+</html>

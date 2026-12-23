@@ -1,0 +1,6 @@
+{% if user.is_staff and draft_tracks %}
+<section class="draft-tracks"><h2>Черновики · {{ draft_count }}</h2><p class="muted">Сохранены, но не опубликованы. Этот раздел виден только администратору.</p>
+{% for draft in draft_tracks %}<div class="draft-row"><div><strong>{{ draft.title }}</strong><p class="muted">{{ draft.artist }} · Не опубликован</p></div><a class="button secondary" href="{% url 'admin:catalog_track_change' draft.pk %}">Редактировать и опубликовать</a></div>{% endfor %}
+<a class="button secondary" href="{% url 'admin:catalog_track_changelist' %}?is_published__exact=0">Все черновики</a>
+</section>
+{% endif %}

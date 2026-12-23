@@ -1,0 +1,44 @@
+{% load music static %}{% cover_url track as artwork %}{% track_liked track user as liked %}{% track_artist_links track as player_artists %}
+<article class="track-row" data-track-id="{{ track.pk }}">
+  <img class="track-cover" src="{{ artwork }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{% static 'cover-placeholder.svg' %}'">
+  {% if user.is_authenticated %}
+    <button class="secondary track-row-play" type="button" data-play-track data-id="{{ track.pk }}" data-audio-version="{{ track.sha256 }}" data-history-url="{% url 'track_played' track.pk %}" data-like-url="{% url 'track_like' track.pk %}" data-liked="{{ liked|yesno:'true,false' }}" data-src="{% url 'track_stream' track.pk %}" data-cover="{{ artwork }}" data-title="{{ track.title }}" data-artist="{{ track.artist }}" data-artist-links="{{ player_artists }}" data-genre="{{ track.genre }}" aria-label="Слушать: {{ track.artist }} — {{ track.title }}"></button>
+  {% else %}
+    <a class="track-row-play" href="{% url 'login' %}?next={% url 'catalog' %}" aria-label="Войти, чтобы слушать {{ track.title }}"></a>
+  {% endif %}
+  <div class="track-meta"><strong>{{ track.title }}</strong><div class="muted">{% track_artists track as credits %}{% for name in credits %}<a href="{% url 'artist_detail' name=name %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if track.album %} · <a href="{% album_url track %}">{{ track.album }}</a>{% endif %}</div></div>
+  <span class="muted track-stats"><span>{{ track.duration_label }}</span><span>Прослушиваний: {{ track.play_count }}</span></span>
+  {% if user.is_authenticated %}
+  <form data-like-form method="post" action="{% url 'track_like' track.pk %}">
+    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+    {% csrf_token %}<input type="hidden" name="action" value="{% if liked %}unlike{% else %}like{% endif %}">
+    {% if is_favorites %}<input type="hidden" name="from_favorites" value="1">{% endif %}
+    <button class="like-button" type="submit" aria-pressed="{{ liked|yesno:'true,false' }}" aria-label="{% if liked %}Убрать из любимого{% else %}Добавить в любимое{% endif %}">{% if liked %}♥{% else %}♡{% endif %}</button>
+    <small data-like-status role="status"></small>
+  </form>
+  {% endif %}
+  {% if user.is_authenticated %}
+  <details class="track-menu">
+    <summary aria-label="Действия с треком: {{ track.title }}" title="Действия с треком"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></summary>
+    <div class="track-dropdown">
+    <details class="playlist-picker">
+      <summary>Добавить в плейлист {% include 'chevron.html' %}</summary>
+    {% if playlists %}
+    <div class="playlist-choices" role="group" aria-label="Выбери плейлист">
+    {% for item in playlists %}
+    <form class="add-track" data-add-track method="post" action="{% url 'library_add_track' %}">
+      {% csrf_token %}<input type="hidden" name="track_id" value="{{ track.pk }}">
+      <input type="hidden" name="playlist_id" value="{{ item.pk }}">
+      <button class="secondary playlist-choice" type="submit" aria-label="Добавить {{ track.title }} в плейлист {{ item.title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7m7-2v8m-4-4h8"/></svg><span>{{ item.title }}</span><span class="playlist-choice-plus" aria-hidden="true">+</span></button>
+      <small data-add-status role="status"></small>
+    </form>
+    {% endfor %}
+    </div>
+    {% else %}<a class="button secondary" href="{% url 'playlist_create' %}">Создать плейлист</a>{% endif %}
+    </details>
+    {% if user.is_staff %}<a class="track-menu-item" href="{% url 'track_edit' track.pk %}">Редактор трека</a>{% endif %}
+    {% if playlist %}<form method="post" action="{% url 'playlist_remove' playlist.pk track.pk %}">{% csrf_token %}<button class="track-menu-item secondary" type="submit">Убрать из плейлиста</button></form>{% endif %}
+    </div>
+  </details>
+  {% endif %}
+</article>

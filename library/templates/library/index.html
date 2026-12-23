@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Моя библиотека{% endblock %}
+{% block content %}
+<div class="heading">
+  <div><h1>Коллекция</h1></div>
+  <a class="button" href="{% url 'playlist_create' %}">+ Создать плейлист</a>
+</div>
+<h2 style="margin-top:32px">Плейлисты</h2>
+<div class="grid">
+  <a class="card playlist-card pinned-playlist" href="{% url 'favorites' %}">
+    <img class="playlist-cover" src="{% static 'favorites-cover.svg' %}" alt="">
+    <h2>Любимое <svg class="playlist-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-label="Закреплённый плейлист" role="img"><path d="m15 3 6 6-3 1-4 4v4l-3-3-6 6m6-6-5-5h4l4-4Z"/></svg></h2>
+    <p class="description muted">Треки, которые тебе понравились</p>
+    <p class="muted">Закреплённый плейлист</p>
+  </a>
+  {% for playlist in playlists %}
+  <a class="card playlist-card" href="{% url 'playlist_detail' playlist.pk %}">
+    {% if playlist.cover %}<img class="playlist-cover" src="{% url 'playlist_cover' playlist.pk %}" alt="" loading="lazy">{% else %}<img class="playlist-cover" src="{% static 'cover-placeholder.svg' %}" alt="" loading="lazy">{% endif %}
+    <h2>{{ playlist.title }}</h2>
+    {% if playlist.description %}<p class="description muted">{{ playlist.description }}</p>{% endif %}
+    <p class="muted">Приватный плейлист</p>
+  </a>
+  {% endfor %}
+</div>
+<h2 style="margin-top:32px">Подписки на исполнителей</h2>
+<div class="artist-grid">
+{% for artist in subscriptions %}
+<div class="subscription-card">
+  {% if artist.available %}{% include 'catalog/artist_card.html' %}{% else %}{% include 'catalog/artist_avatar.html' %}<strong>{{ artist.name }}</strong><p class="muted">Нет опубликованных треков</p>{% endif %}
+</div>
+{% empty %}<p class="muted">Подпишись на исполнителя на его странице — он появится здесь.</p>{% endfor %}
+</div>
+{% endblock %}

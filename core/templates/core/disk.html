@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Состояние сервера{% endblock %}
+{% block content %}
+<h1>Состояние сервера</h1>
+<p data-disk-field="label">{{ disk_status.label }}</p>
+<div class="grid disk-stats">
+  <section class="card"><h2>Свободно</h2><strong><span data-disk-field="free_gb">{{ disk_status.free_gb|default_if_none:"—" }}</span> ГБ</strong></section>
+  <section class="card"><h2>Занято</h2><strong><span data-disk-field="used_gb">{{ disk_status.used_gb|default_if_none:"—" }}</span> ГБ</strong></section>
+  <section class="card"><h2>Объём раздела</h2><strong><span data-disk-field="total_gb">{{ disk_status.total_gb|default_if_none:"—" }}</span> ГБ</strong></section>
+</div>
+<p class="muted">Последняя проверка: <time data-disk-checked>{% if disk_status.checked_at %}{{ disk_status.checked_at|date:"d.m.Y H:i:s" }}{% else %}пока нет данных{% endif %}</time>.</p>
+<p>Проверка выполняется каждые 5 минут. Страница обновляет данные автоматически.</p>
+<p class="muted">Свободный объём указан без места, зарезервированного файловой системой.</p>
+<p class="muted">Предупреждение: меньше 30 ГиБ или 10% свободного места. Критический уровень: меньше 10 ГиБ или 5%. Также проверяется остаток доступных файловых записей.</p>
+{% endblock %}

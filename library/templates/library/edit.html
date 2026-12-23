@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{% if playlist %}{{ playlist.title }}{% else %}Новый плейлист{% endif %}{% endblock %}
+{% block content %}
+<section class="editor">
+
+  <h1>{% if playlist %}Редактировать плейлист{% else %}Новая подборка{% endif %}</h1>
+  {% if playlist.cover %}<img class="playlist-cover playlist-cover-preview" src="{% url 'playlist_cover' playlist.pk %}" alt="Обложка плейлиста {{ playlist.title }}">{% endif %}
+  <form class="card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions"><button type="submit">{% if playlist %}Сохранить{% else %}Создать плейлист{% endif %}</button>{% if playlist %}<a class="button secondary" href="{% url 'playlist_detail' playlist.pk %}">Отмена</a>{% else %}<a class="button secondary" href="{% url 'library' %}">К библиотеке</a>{% endif %}</div>
+  </form>
+  {% if playlist %}
+    <details>
+      <summary>Удалить плейлист</summary>
+      <p class="note">Плейлист «{{ playlist.title }}» будет удалён без возможности восстановления.</p>
+      <form method="post" action="{% url 'playlist_delete' playlist.pk %}">{% csrf_token %}<button class="danger" type="submit">Удалить этот плейлист</button></form>
+    </details>
+  {% endif %}
+</section>
+{% endblock %}

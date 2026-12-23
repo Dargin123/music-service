@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Исполнители{% endblock %}
+{% block content %}
+<h1>Исполнители</h1>
+<form data-live-search class="search" method="get" role="search">
+  <label class="sr-only" for="artist-search">Поиск исполнителя</label>
+  <input id="artist-search" name="q" type="search" value="{{ query }}" maxlength="200" placeholder="Имя исполнителя">
+  <button type="submit">Найти</button>
+</form>
+<span id="live-search-status" class="live-search-status" role="status" aria-live="polite"></span>
+<div id="search-results">{% include 'catalog/artist_directory_results.html' %}</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Редактирование трека{% endblock %}
+{% block content %}
+<section class="editor"><h1>Редактирование трека</h1><p class="muted">{{ track.artist }} — {{ track.title }}</p>
+<form class="card" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<div class="actions"><button type="submit">Сохранить изменения</button><a class="button secondary" href="{% url 'catalog' %}">Отмена</a></div>
+</form></section>
+{% endblock %}

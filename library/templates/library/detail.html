@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ playlist.title }}{% endblock %}
+{% block content %}
+<section class="playlist-page" data-playlist-page data-manage-url="{% url 'playlist_manage' playlist.pk %}" data-revision="{{ playlist.revision }}" data-manual="{{ manual_order|yesno:'true,false' }}">
+  <div class="heading playlist-heading">
+    <h1>{{ playlist.title }}</h1>
+    <details class="track-menu playlist-menu">
+      <summary aria-label="Действия с плейлистом {{ playlist.title }}" title="Действия с плейлистом"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></summary>
+      <div class="track-dropdown"><a class="track-menu-item" href="{% url 'playlist_edit' playlist.pk %}">Редактировать</a></div>
+    </details>
+  </div>
+  <p class="muted">Треков: <span data-total-count>{{ total_count }}</span>{% if playlist.description %} · {{ playlist.description }}{% endif %}</p>
+  <form class="search playlist-search" method="get" data-playlist-search data-live-search role="search">
+    <label class="sr-only" for="playlist-search">Поиск в плейлисте</label>
+    <input id="playlist-search" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="Поиск в плейлисте">
+    <label class="sr-only" for="playlist-sort">Сортировка</label>
+    <select id="playlist-sort" name="sort">
+      <option value="manual"{% if sort == 'manual' %} selected{% endif %}>Мой порядок</option>
+      <option value="title"{% if sort == 'title' %} selected{% endif %}>По названию</option>
+      <option value="artist"{% if sort == 'artist' %} selected{% endif %}>По исполнителю</option>
+      <option value="newest"{% if sort == 'newest' %} selected{% endif %}>Сначала новые</option>
+      <option value="oldest"{% if sort == 'oldest' %} selected{% endif %}>Сначала старые</option>
+      <option value="duration"{% if sort == 'duration' %} selected{% endif %}>По длительности</option>
+    </select><button type="submit">Найти</button>
+
+  </form>
+  <span id="live-search-status" class="live-search-status" role="status" aria-live="polite"></span>
+  <div id="search-results">{% include 'library/search_results.html' %}</div>
+</section>
+{% endblock %}

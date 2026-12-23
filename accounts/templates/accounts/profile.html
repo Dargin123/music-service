@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль{% endblock %}
+{% block content %}
+<section class="editor">
+
+  <h1>Мой профиль</h1>
+  <p class="muted">Логин: {{ user.username }}. Изменения относятся только к твоему аккаунту.</p>
+  <form class="card" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions"><button type="submit">Сохранить профиль</button><a class="button secondary" href="{% url 'library' %}">К библиотеке</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a class="button secondary" href="{% url 'home' %}">На главную</a><h1>{{ title }}</h1>
+<div data-track-list>{% for track in page %}{% include 'catalog/track_row.html' %}{% empty %}<p class="muted">Здесь пока нет треков.</p>{% endfor %}</div>
+{% if page.has_other_pages %}<nav class="actions">{% if page.has_previous %}<a class="button secondary" href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="button secondary" data-playback-next href="?page={{ page.next_page_number }}">Дальше</a>{% endif %}</nav>{% endif %}
+{% endblock %}

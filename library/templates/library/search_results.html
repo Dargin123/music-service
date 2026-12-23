@@ -1,0 +1,28 @@
+<div data-search-state data-manual="{{ manual_order|yesno:'true,false' }}" data-revision="{{ playlist.revision }}" data-total-count="{{ total_count }}">
+  {% if corrected_query %}<p class="muted" data-search-correction>Результаты по запросу «{{ corrected_query }}»</p>{% endif %}
+    {% if query or sort != 'manual' %}<a class="button secondary" href="{% url 'playlist_detail' playlist.pk %}">Сбросить</a>{% endif %}
+  {% if not manual_order %}<p class="muted">Для изменения порядка сбрось поиск и выбери «Мой порядок».</p>{% endif %}
+  <form class="playlist-tools" data-playlist-bulk>
+    {% csrf_token %}
+    <label><input type="checkbox" data-select-all> Выбрать все</label>
+    <output data-selection-count aria-live="polite">Выбрано: 0</output>
+    <select name="target_id" aria-label="Плейлист назначения"><option value="">Выбери плейлист</option>{% for target in targets %}<option value="{{ target.pk }}">{{ target.title }}</option>{% endfor %}</select>
+    <button class="secondary" type="submit" name="action" value="copy" disabled>Копировать</button>
+    <button class="secondary" type="submit" name="action" value="move" disabled>Перенести</button>
+    <button class="secondary" type="submit" name="action" value="remove" disabled>Убрать выбранные</button>
+  </form>
+  <p class="muted" data-playlist-status role="status"></p>
+  <div data-track-list>
+    {% for entry in entries %}
+    <div class="playlist-entry" data-entry data-track-id="{{ entry.track_id }}">
+      <div class="playlist-entry-controls">
+        <input type="checkbox" data-select-track aria-label="Выбрать {{ entry.track.title }}">
+        {% if manual_order %}<button type="button" class="secondary playlist-grip" data-drag-handle draggable="true" aria-label="Перетащить {{ entry.track.title }}" title="Перетащить">⠿</button>
+        <button type="button" class="secondary" data-move-up aria-label="Поднять {{ entry.track.title }}" title="Выше">↑</button>
+        <button type="button" class="secondary" data-move-down aria-label="Опустить {{ entry.track.title }}" title="Ниже">↓</button>{% endif %}
+      </div>
+      {% include 'catalog/track_row.html' with track=entry.track %}
+    </div>
+    {% empty %}<p class="muted">{% if query %}Ничего не нашлось.{% else %}В этом плейлисте пока нет треков.{% endif %}</p>{% endfor %}
+  </div>
+</div>

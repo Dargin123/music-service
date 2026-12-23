@@ -1,0 +1,16 @@
+{% extends 'accounts/auth_base.html' %}
+{% block title %}Вход{% endblock %}
+{% block auth_content %}
+<section class="card auth">
+
+  <h1>Твоя библиотека ждёт</h1>
+  <p class="muted">Войди, чтобы открыть свои плейлисты.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="wide" type="submit">Войти</button>
+  </form>
+  <p class="muted">Нет аккаунта? <a class="button secondary" href="{% url 'register' %}">Зарегистрироваться</a></p>
+</section>
+{% endblock %}

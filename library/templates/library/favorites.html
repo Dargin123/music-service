@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Любимое{% endblock %}
+{% block content %}
+<div class="heading playlist-heading"><h1>Любимое</h1></div>
+<p class="muted">Треков: <span id="favorites-count">{{ page.paginator.count }}</span></p>
+{% for track in page %}{% include 'catalog/track_row.html' %}{% empty %}<p class="muted">Здесь появятся треки, которым ты поставишь лайк.</p>{% endfor %}
+{% if page.has_other_pages %}<nav class="actions">{% if page.has_previous %}<a class="button secondary" href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="button secondary" data-playback-next href="?page={{ page.next_page_number }}">Дальше</a>{% endif %}</nav>{% endif %}
+{% endblock %}

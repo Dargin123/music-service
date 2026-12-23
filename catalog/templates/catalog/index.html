@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Поиск музыки{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Музыка</h1>
+  {% if user.is_staff %}<a class="button" href="{% url 'track_upload' %}">+ Загрузить музыку</a>{% endif %}
+</div>
+<form class="catalog-search" method="get" role="search">
+  <label class="sr-only" for="music-search">Поиск музыки</label>
+  <input id="music-search" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="Трек, исполнитель или альбом" autocomplete="off">
+  <button type="submit">Найти</button>
+</form>
+<span id="live-search-status" class="live-search-status" role="status" aria-live="polite"></span>
+<div id="search-results">{% include 'catalog/search_results.html' %}</div>
+{% endblock %}

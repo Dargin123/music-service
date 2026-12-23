@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load music %}
+{% block title %}{{ album.album }}{% endblock %}
+{% block content %}
+<section class="album-page">
+  <div class="album-hero">
+    {% cover_url artwork_track as artwork %}<img class="album-artwork" src="{{ artwork }}" alt="">
+    <div><p class="muted">Альбом</p><h1>{{ album.album }}</h1>
+      <p>{% for name in album_artists %}<a href="{% url 'artist_detail' name=name %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      <p class="muted">{% if stats.year %}{{ stats.year }} · {% endif %}Треков: {{ stats.count }} · {{ stats.duration }}</p>
+      {% if user.is_authenticated %}<button type="button" data-play-list="{% url 'album_play' album.pk %}">▶ Слушать альбом</button>
+      {% else %}<a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Войти и слушать</a>{% endif %}
+    </div>
+  </div>
+  <div data-track-list>
+  {% for track in page %}
+    {% if stats.discs > 1 %}{% ifchanged track.disc_number %}<h2 class="album-disc">Диск {{ track.disc_number|default:1 }}</h2>{% endifchanged %}{% endif %}
+    <div class="album-track"><span class="track-number">{{ track.track_number|default:"—" }}</span>{% include 'catalog/track_row.html' %}</div>
+  {% endfor %}
+  </div>
+  {% if page.has_other_pages %}<nav class="actions" aria-label="Страницы альбома">
+    {% if page.has_previous %}<a class="button secondary" href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="button secondary" data-playback-next href="?page={{ page.next_page_number }}">Дальше</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endblock %}

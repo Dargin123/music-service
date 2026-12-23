@@ -1,0 +1,12 @@
+<div data-search-state data-count="{{ page.paginator.count }}">
+{% if corrected_query %}<p class="muted" data-search-correction>Результаты по запросу «{{ corrected_query }}»</p>{% endif %}
+{% if selected_album or query %}<p class="muted"><a class="button secondary" href="{% url 'artist_detail' name=artist.name %}">Сбросить фильтры</a></p>{% endif %}
+<div data-track-list>
+{% for track in page %}{% include 'catalog/track_row.html' %}{% empty %}<p class="muted">Ничего не нашлось.</p>{% endfor %}
+</div>
+{% if page.has_other_pages %}<nav class="actions" aria-label="Страницы треков исполнителя">
+{% if page.has_previous %}<a class="button secondary" href="?q={{ query|urlencode }}&album={{ selected_album|urlencode }}&page={{ page.previous_page_number }}">Назад</a>{% endif %}
+<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="button secondary" data-playback-next href="?q={{ query|urlencode }}&album={{ selected_album|urlencode }}&page={{ page.next_page_number }}">Дальше</a>{% endif %}
+</nav>{% endif %}
+</div>

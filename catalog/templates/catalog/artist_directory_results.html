@@ -1,0 +1,11 @@
+{% if corrected_query %}<p class="muted" data-search-correction>Результаты по запросу «{{ corrected_query }}»</p>{% endif %}
+<div class="artist-grid">
+{% for artist in page %}
+  {% include 'catalog/artist_card.html' %}
+{% empty %}<p class="muted">Исполнители не найдены.</p>{% endfor %}
+</div>
+{% if page.has_other_pages %}<nav class="actions" aria-label="Страницы исполнителей">
+{% if page.has_previous %}<a class="button secondary" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">Назад</a>{% endif %}
+<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="button secondary" href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">Дальше</a>{% endif %}
+</nav>{% endif %}

@@ -1,0 +1,5 @@
+<a class="artist-card" href="{% url 'artist_detail' name=artist.name %}">
+  {% include 'catalog/artist_avatar.html' %}
+  <strong>{{ artist.name }}</strong><span class="muted">Исполнитель · {{ artist.count }}</span>
+  <span class="muted">Прослушиваний: {{ artist.play_count }}</span>
+</a>

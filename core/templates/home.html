@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Главная</h1>
+<div class="actions"><a class="button" href="{% url 'catalog' %}">Найти музыку</a><a class="button secondary" href="{% url 'artists' %}">Исполнители</a></div>
+{% if user.is_authenticated %}
+<section class="home-section wave-section" aria-label="Моя волна">
+  {% if recommendations_disabled %}
+    <p class="muted" data-wave-disabled>Персонализация отключена.</p>
+  {% else %}
+    <div class="wave-stage" data-wave-state="idle">
+      <canvas class="wave-art" aria-hidden="true"></canvas>
+      <button class="wave-start" type="button" data-play-wave="{% url 'recommendation_wave' %}" aria-label="Запустить Мою волну">
+        <span class="wave-icon" aria-hidden="true"></span>
+        <span>Моя волна</span>
+      </button>
+    </div>
+    <p class="muted" data-wave-status role="status" hidden></p>
+  {% endif %}
+  <details>
+    <summary>Настройки рекомендаций</summary>
+    <div data-wave-feedback data-url="{% url 'recommendation_preferences' %}" hidden></div>
+    <form method="post" action="{% url 'recommendation_preferences' %}">
+      {% csrf_token %}
+      {% if recommendations_disabled %}<input type="hidden" name="action" value="enable"><button class="secondary" type="submit">Включить персонализацию</button>
+      {% else %}<input type="hidden" name="action" value="disable"><button class="secondary" type="submit">Отключить персонализацию</button>{% endif %}
+    </form>
+    <details>
+      <summary>Сбросить данные о прослушивании</summary>
+      <p class="muted">Подборка начнёт заново учитывать новые прослушивания. Сохранённые лайки, плейлисты и подписки продолжат влиять на неё.</p>
+      <form method="post" action="{% url 'recommendation_preferences' %}">
+        {% csrf_token %}<input type="hidden" name="action" value="reset">
+        <button class="secondary" type="submit">Сбросить данные</button>
+      </form>
+    </details>
+    {% if recommendation_exclusions %}<ul>
+      {% for item in recommendation_exclusions %}<li>
+        <form method="post" action="{% url 'recommendation_preferences' %}">
+          {% csrf_token %}<input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="{{ item.pk }}">
+          {% if item.track_id %}{% if item.track.is_published %}{{ item.track.title }}{% else %}Недоступный трек{% endif %}{% else %}{{ item.artist_name }}{% endif %}
+          <button class="secondary" type="submit">Снова предлагать</button>
+        </form>
+      </li>{% endfor %}
+    </ul>{% endif %}
+  </details>
+</section>
+<section class="home-section"><div class="heading"><h2>Недавно слушал</h2><a class="button secondary" href="{% url 'history' %}">Вся история</a></div>
+<div data-track-list>{% for track in recent %}{% include 'catalog/track_row.html' with row_scope='recent' %}{% empty %}<p class="muted">Включи трек — он появится здесь после начала воспроизведения.</p>{% endfor %}</div></section>
+<section class="home-section"><div class="heading"><h2>Новинки подписок</h2><a class="button secondary" href="{% url 'releases' %}">Все новинки</a></div>
+<div data-track-list>{% for track in releases %}{% include 'catalog/track_row.html' with row_scope='releases' %}{% empty %}<p class="muted">Подпишись на исполнителей, чтобы видеть их последние добавленные треки.</p>{% endfor %}</div></section>
+{% else %}<p class="note">Войди в профиль, чтобы видеть историю и новинки своих подписок.</p>{% endif %}
+{% endblock %}

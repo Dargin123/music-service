@@ -1,0 +1,56 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111018">
+  <meta name="color-scheme" content="dark">
+  <title>HeavySwagMusic</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="listening-signals.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-listening-url="/api/v1/recommendations/listen/">
+  <header class="topbar">
+    <a class="brand" href="#home"><img src="logo.svg" alt=""><span>HeavySwag<span class="brand-light">Music</span></span></a>
+    <button class="icon profile" id="profile" type="button" aria-label="Аккаунт" title="Аккаунт"></button>
+  </header>
+  <main id="screen" aria-label="Музыка"></main>
+  <footer class="dock">
+    <div id="mini" class="mini" hidden>
+      <button data-action="player" class="mini-track"><span class="mini-art" id="mini-art"></span><span class="track-text"><strong id="mini-title"></strong><small id="mini-artist"></small></span></button>
+      <button data-action="toggle" class="icon" data-play aria-label="Воспроизвести"></button>
+      <button data-action="next" class="icon" data-icon="next" aria-label="Следующий трек"></button>
+      <progress id="mini-progress" max="1" value="0" aria-label="Прогресс воспроизведения"></progress>
+    </div>
+    <nav class="tabs" aria-label="Разделы">
+      <a href="#home" data-tab="home"><span data-icon="home"></span>Главная</a>
+      <a href="#search" data-tab="search"><span data-icon="search"></span>Поиск</a>
+      <a href="#library" data-tab="library"><span data-icon="library"></span>Коллекция</a>
+    </nav>
+  </footer>
+  <dialog id="player">
+    <section class="player-body" aria-label="Сейчас играет">
+      <header class="dialog-top"><button class="icon" data-action="close" data-icon="down" aria-label="Свернуть"></button><strong>Сейчас играет</strong><button class="icon" data-action="queue" data-icon="queue" aria-label="Очередь" aria-expanded="false"></button></header>
+      <div class="player-art" id="player-art"></div>
+      <div class="now"><div class="track-text"><h2 id="player-title"></h2><small id="player-artist"></small></div><button id="player-like" class="icon" data-action="like" data-icon="heart" aria-label="Добавить в любимое"></button></div>
+      <input id="seek" type="range" min="0" max="1" value="0" step=".1" aria-label="Перемотать" disabled>
+      <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+      <div class="controls">
+        <button class="icon" data-action="shuffle" data-icon="shuffle" aria-label="Перемешивание" aria-pressed="false"></button>
+        <button class="icon" data-action="previous" data-icon="previous" aria-label="Предыдущий трек"></button>
+        <button class="icon play-main" data-action="toggle" data-play aria-label="Воспроизвести"></button>
+        <button class="icon" data-action="next" data-icon="next" aria-label="Следующий трек"></button>
+        <button class="icon" data-action="repeat" data-icon="repeat" aria-label="Повтор трека" aria-pressed="false"></button>
+      </div>
+      <p class="notice" id="player-error" role="status" hidden></p>
+      <section id="queue" hidden></section>
+    </section>
+  </dialog>
+  <dialog id="sheet"></dialog>
+  <form id="player-like-form" hidden><input type="hidden" name="csrfmiddlewaretoken"></form>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <audio id="audio" preload="metadata"></audio>
+</body>
+</html>
